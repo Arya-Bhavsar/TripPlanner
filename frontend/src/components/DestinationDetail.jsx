@@ -87,7 +87,7 @@ export default function DestinationDetail({
       <div className="flex justify-end border-t border-line pt-4">
         <button
           onClick={onSelect}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold ${isSelected
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${isSelected
             ? "border border-accent bg-accent/15 text-accent"
             : "bg-accent text-white hover:opacity-90"
             }`}
