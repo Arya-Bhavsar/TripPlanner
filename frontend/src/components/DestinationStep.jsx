@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Search, CheckCircleFill } from 'react-bootstrap-icons';
+import { useState, useRef, useEffect } from 'react';
+import { Search, CheckCircleFill, ChevronDown } from 'react-bootstrap-icons';
 import api from '../axios';
 import Modal from './Modal';
 import DestinationDetail from './DestinationDetail';
@@ -17,6 +17,25 @@ export default function DestinationStep({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [previewDest, setPreviewDest] = useState(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+
+  const gridRef = useRef(null);
+
+  const checkScroll = () => {
+    const el = gridRef.current;
+    if (!el) return;
+    setHasMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
+  };
+
+  useEffect(() => {
+    checkScroll();
+    window.addEventListener("resize", checkScroll);
+    return () => window.removeEventListener("resize", checkScroll);
+  }, [destinations, images]);
+
+  const handleScrollDown = () => {
+    gridRef.current?.scrollBy({ top: 320, behavior: "smooth" });
+  };
 
   const handleSearch = async () => {
     console.log("Destination input:", destinationInput);
@@ -97,40 +116,56 @@ export default function DestinationStep({
       )}
 
       {/* Scrollable Destination Cards */}
-      <div className="grid grid-cols-3 gap-8 mt-8 w-full min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-1">
-        {destinations.map((dest, index) => {
-          const imageUrl = images[dest.name]?.[0] || '';
-          const isChosen = selectedDestination?.name === dest.name
+      <div className="relative mt-8 w-full min-h-0 flex-1">
+        <div
+          ref={gridRef}
+          onScroll={checkScroll}
+          className="grid h-full w-full grid-cols-3 gap-8 overflow-y-auto px-4 pb-4 pt-1"
+        >
+          {destinations.map((dest, index) => {
+            const imageUrl = images[dest.name]?.[0] || '';
+            const isChosen = selectedDestination?.name === dest.name
 
-          return (
-            <div
-              key={index}
-              onClick={() => setPreviewDest(dest)}
-              className={`flex flex-col gap-2 p-4 bg-surface rounded-2xl border cursor-pointer transition-all duration-300 ${isChosen ? "border-accent ring-2 ring-accent" : "border-line hover:ring-2 hover:ring-accent"}`}
-            >
-              <div className="relative">
-                {imageUrl ? (
-                  <img
-                    src={imageUrl}
-                    alt={dest.name}
-                    className="h-60 w-full rounded-xl object-cover"
-                  />
-                ) : (
-                  <div className="h-60 w-full rounded-xl bg-line" />
-                )}
+            return (
+              <div
+                key={index}
+                onClick={() => setPreviewDest(dest)}
+                className={`flex flex-col gap-2 p-4 bg-surface rounded-2xl border cursor-pointer transition-all duration-300 ${isChosen ? "border-accent ring-2 ring-accent" : "border-line hover:ring-2 hover:ring-accent"}`}
+              >
+                <div className="relative">
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={dest.name}
+                      className="h-60 w-full rounded-xl object-cover"
+                    />
+                  ) : (
+                    <div className="h-60 w-full rounded-xl bg-line" />
+                  )}
 
-                {isChosen && (
-                  <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 border border-accent text-xs font-medium text-accent">
-                    <CheckCircleFill className="w-3.5 h-3.5" />
-                    Selected
-                  </span>
-                )}
+                  {isChosen && (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/90 border border-accent text-xs font-medium text-accent">
+                      <CheckCircleFill className="w-3.5 h-3.5" />
+                      Selected
+                    </span>
+                  )}
+                </div>
+                <div className="text-lg font-medium text-ink">{`${dest.name}, ${dest.country}`}</div>
+                <div className="text-sm text-muted">{dest.tagline}</div>
               </div>
-              <div className="text-lg font-medium text-ink">{`${dest.name}, ${dest.country}`}</div>
-              <div className="text-sm text-muted">{dest.tagline}</div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+
+        {/* Floating Down Indicator */}
+        {hasMoreBelow && (
+          <button
+            onClick={handleScrollDown}
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 cursor-pointer rounded-full border border-line bg-surface/90 p-2.5 text-ink shadow-md hover:border-accent transition-all duration-300"
+          >
+            <ChevronDown className="w-6 h-6" />
+          </button>
+        )}
       </div>
 
       {/* Destination Details Modal */}
