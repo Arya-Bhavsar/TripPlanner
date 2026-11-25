@@ -3,7 +3,7 @@ import HorizontalStepper from "./HorizontalStepper";
 
 export default function HowItWorks() {
   return (
-    <div className="w-full h-full max-w-7xl mx-auto">
+    <div className="w-full h-full max-w-7xl mx-auto mt-10">
       {/* Title */}
       <div className="text-center font-display font-medium text-8xl text-ink tracking-normal leading-[1.05] lowercase">
         travel planning,

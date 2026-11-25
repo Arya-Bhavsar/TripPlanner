@@ -41,7 +41,7 @@ export default function TripPlannerWizard({
   };
 
   return (
-    <div className="w-full h-full max-w-7xl mx-auto pb-6">
+    <div className="w-full h-full max-w-7xl mx-auto">
       <div className="flex flex-row gap-12 items-start h-full">
         {/* Vertical Stepper */}
         <div className="shrink-0 flex flex-col justify-between h-full py-4 min-h-100">
@@ -55,9 +55,9 @@ export default function TripPlannerWizard({
                 <button
                   onClick={() => setActiveStep(index)}
                   className="flex items-center gap-2 group focus:outline-none cursor-pointer"
-                // disabled={!isPast && !isActive}
+                  disabled={!isPast && !isActive}
                 >
-                  <span className={`text-2xl font-display transition-colors duration-300 ${isPast || isActive ? "text-accent" : "text-muted group-hover:text-ink"}`}>
+                  <span className={`text-2xl font-display transition-colors duration-300 ${isPast || isActive ? "text-accent" : "text-muted cursor-not-allowed"}`}>
                     {step.number}
                   </span>
                 </button>
@@ -72,7 +72,7 @@ export default function TripPlannerWizard({
         </div>
 
         {/* Content */}
-        <div className="flex-1 w-full h-full flex flex-col overflow-hidden pt-6">
+        <div className="flex-1 w-full h-full flex flex-col overflow-hidden">
           {/* Title */}
           <div className="text-center flex-none font-display font-medium text-5xl text-ink">
             {steps[activeStep].title}
