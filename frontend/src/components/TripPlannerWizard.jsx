@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import DestinationStep from './DestinationStep';
 import TransitStep from './TransitStep';
 import AccommodationStep from './AccommodationStep';
@@ -30,6 +29,7 @@ export default function TripPlannerWizard({
 
   const ActiveStepContent = steps[activeStep].content;
 
+  // Function to check if a step can be completed
   const canCompleteStep = (index) => {
     switch (index) {
       case 0:
@@ -51,20 +51,12 @@ export default function TripPlannerWizard({
   const isLastStep = activeStep === steps.length - 1;
   const canGoNext = !isLastStep && canCompleteStep(activeStep);
 
-  const isStepAccessible = (index) => {
-    if (index <= activeStep) return true;
-    for (let i = 0; i < index; i++) {
-      if (!canCompleteStep(i)) return false;
-    }
-    return true;
-  };
-
+  // Handles navigation between the steps
   const handlePrev = () => {
     if (!isFirstStep) {
       setActiveStep((prev) => prev - 1);
     }
   };
-
   const handleNext = () => {
     if (canGoNext) {
       setActiveStep((prev) => prev + 1);
@@ -89,8 +81,8 @@ export default function TripPlannerWizard({
         <div className="shrink-0 flex flex-col justify-between h-full py-4 min-h-100">
           {steps.map((step, index) => {
             const isPast = index < activeStep;
-            const isReached = index <= activeStep
-            const canAccess = isStepAccessible(index);
+            const isReached = index <= activeStep;
+            const canAccess = isReached || (index === activeStep + 1 && canGoNext)
 
             return (
               <div key={index} className="flex flex-col items-center flex-1 last:flex-none">
