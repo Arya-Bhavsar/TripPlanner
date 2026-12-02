@@ -19,9 +19,9 @@ export default function HorizontalStepper() {
     },
     {
       number: "03",
-      title: "Optimize and Finalize",
+      title: "Get the Final Plan",
       icon: <ClipboardCheck className="shrink-0 w-8 h-8 text-accent" />,
-      description: "Get an estimated cost for the trip, and optimize the itinerary accordingly. Download a summary of the finalized plan."
+      description: "Get a summary of the finalized plan. The summary includes the destination, transit details, accommodation information, and a detailed itinerary for your trip."
     }
   ];
 
