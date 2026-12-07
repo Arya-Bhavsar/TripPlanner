@@ -3,17 +3,12 @@ import { Search, CheckCircleFill, ChevronDown } from 'react-bootstrap-icons';
 import api from '../axios';
 import Modal from './Modal';
 import DestinationDetail from './DestinationDetail';
+import { useTripPlanner } from './TripPlannerContext';
 
-export default function DestinationStep({
-  destinationInput,
-  setDestinationInput,
-  destinations,
-  setDestinations,
-  images,
-  setImages,
-  selectedDestination,
-  setSelectedDestination,
-}) {
+export default function DestinationStep() {
+  const { state, dispatch } = useTripPlanner();
+  const { destinationInput, destinations, images, selectedDestination } = state;
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [previewDest, setPreviewDest] = useState(null);
@@ -50,13 +45,13 @@ export default function DestinationStep({
       // Make an API call to fetch destinations based on the input
       const { data } = await api.post('/destinations', { prompt: query });
       const destList = data.destinations;
-      setDestinations(destList);
+      dispatch({ type: 'SET_DESTINATIONS', destinations: destList });
       console.log(destinations)
 
       const names = destList.map(dest => dest.name).filter(Boolean);
       if (names.length) {
         const res = await api.post('/destinations/images', { destinations: names });
-        setImages(res.data.results);
+        dispatch({ type: 'SET_IMAGES', images: res.data.results });
         console.log("Fetched images:", res.data.results);
       }
     } catch (err) {
@@ -77,7 +72,7 @@ export default function DestinationStep({
     if (!previewDest) return;
 
     const alreadySelected = selectedDestination?.name === previewDest.name
-    setSelectedDestination(alreadySelected ? null : previewDest);
+    dispatch({ type: 'SET_SELECTED_DESTINATION', destination: alreadySelected ? null : previewDest });
     setPreviewDest(null);
   };
 
@@ -90,7 +85,7 @@ export default function DestinationStep({
         <input
           type="text"
           value={destinationInput}
-          onChange={(e) => setDestinationInput(e.target.value)}
+          onChange={(e) => dispatch({ type: 'SET_DESTINATION_INPUT', value: e.target.value })}
           onKeyDown={handleKeyDown}
           placeholder="Describe your ideal destination, and we'll find the perfect match for you."
           className="w-full py-4 pl-4 pr-13 bg-surface rounded-full border border-line focus:outline-none focus:ring-2 focus:ring-accent"

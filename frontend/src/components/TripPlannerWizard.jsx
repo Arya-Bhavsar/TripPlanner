@@ -1,22 +1,17 @@
+import { useState } from "react";
 import DestinationStep from './DestinationStep';
 import TransitStep from './TransitStep';
 import AccommodationStep from './AccommodationStep';
 import ItineraryStep from './ItineraryStep';
 import FinalPlan from './FinalPlan';
 import { ArrowLeft, ArrowRight } from 'react-bootstrap-icons';
+import { useTripPlanner } from './TripPlannerContext';
 
-export default function TripPlannerWizard({
-  activeStep,
-  setActiveStep,
-  destinationInput,
-  setDestinationInput,
-  destinations,
-  setDestinations,
-  images,
-  setImages,
-  selectedDestination,
-  setSelectedDestination,
-}) {
+export default function TripPlannerWizard() {
+  const [activeStep, setActiveStep] = useState(0);
+  const { state } = useTripPlanner();
+  const { selectedDestination } = state;
+
   const steps = [
     { number: "01", title: "Find the Destination", content: DestinationStep },
     { number: "02", title: "Plan the Transit", content: TransitStep },
@@ -62,17 +57,6 @@ export default function TripPlannerWizard({
     }
   };
 
-  const stepProps = {
-    destinationInput,
-    setDestinationInput,
-    destinations,
-    setDestinations,
-    images,
-    setImages,
-    selectedDestination,
-    setSelectedDestination,
-  };
-
   return (
     <div className="w-full h-full max-w-7xl mx-auto">
       <div className="flex flex-row gap-12 items-start h-full">
@@ -114,7 +98,7 @@ export default function TripPlannerWizard({
 
           {/* Content */}
           <div className="flex-1 min-h-0">
-            <ActiveStepContent {...stepProps} />
+            <ActiveStepContent />
           </div>
 
           {/* Floating Navigation Buttons */}

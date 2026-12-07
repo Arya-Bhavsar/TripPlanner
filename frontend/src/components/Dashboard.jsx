@@ -2,16 +2,10 @@ import { useState } from "react";
 import Header from "./Header";
 import TripPlannerWizard from "./TripPlannerWizard";
 import HowItWorks from "./HowItWorks";
+import { TripPlannerProvider } from "./TripPlannerContext";
 
 export default function Dashboard() {
   const [activeView, setActiveView] = useState("home"); // "home" | "guide"
-
-  const [activeStep, setActiveStep] = useState(0);
-
-  const [destinationInput, setDestinationInput] = useState('');
-  const [destinations, setDestinations] = useState([]);
-  const [images, setImages] = useState({});
-  const [selectedDestination, setSelectedDestination] = useState(null);
 
   return (
     <div className="h-screen max-h-screen flex flex-col p-4 min-w-0 max-w-7xl w-full mx-auto bg-page">
@@ -23,22 +17,13 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="flex-1 min-h-0 w-full mt-4">
-        {activeView === "home" ? (
-          <TripPlannerWizard
-            activeStep={activeStep}
-            setActiveStep={setActiveStep}
-            destinationInput={destinationInput}
-            setDestinationInput={setDestinationInput}
-            destinations={destinations}
-            setDestinations={setDestinations}
-            images={images}
-            setImages={setImages}
-            selectedDestination={selectedDestination}
-            setSelectedDestination={setSelectedDestination}
-          />
-        ) : (
-          <HowItWorks />
-        )}
+        <TripPlannerProvider>
+          {activeView === "home" ? (
+            <TripPlannerWizard />
+          ) : (
+            <HowItWorks />
+          )}
+        </TripPlannerProvider>
       </main>
     </div>
   );
