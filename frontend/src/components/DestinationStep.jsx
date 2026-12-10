@@ -16,12 +16,14 @@ export default function DestinationStep() {
 
   const gridRef = useRef(null);
 
+  // Function to check if there are more destinations below the visible area
   const checkScroll = () => {
     const el = gridRef.current;
     if (!el) return;
     setHasMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
   };
 
+  // Effect to check scroll position whenever destinations or images change
   useEffect(() => {
     checkScroll();
     window.addEventListener("resize", checkScroll);
@@ -32,6 +34,7 @@ export default function DestinationStep() {
     gridRef.current?.scrollBy({ top: 320, behavior: "smooth" });
   };
 
+  // Function to handle the search for destinations based on user input
   const handleSearch = async () => {
     console.log("Destination input:", destinationInput);
 
@@ -79,7 +82,7 @@ export default function DestinationStep() {
   const isEmpty = destinationInput.trim() === "";
 
   return (
-    <div className="flex h-full min-h-0 flex-col items-center p-4 mt-2 overflow-hidden">
+    <div className="flex flex-col h-full min-h-0 items-center p-4 mt-2 overflow-hidden">
       {/* Destination Input */}
       <div className="relative w-full max-w-3xl">
         <input
@@ -121,6 +124,7 @@ export default function DestinationStep() {
             const imageUrl = images[dest.name]?.[0] || '';
             const isChosen = selectedDestination?.name === dest.name
 
+            // Renders each destination card with all the info
             return (
               <div
                 key={index}
