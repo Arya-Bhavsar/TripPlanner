@@ -96,7 +96,7 @@ function tripReducer(state, action) {
         selectedTransit: null,
       };
 
-    case "SELECT_TRANSIT":
+    case "SET_SELECTED_TRANSIT":
       return {
         ...state,
         selectedTransit: action.option,
