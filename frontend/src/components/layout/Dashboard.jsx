@@ -1,8 +1,8 @@
 import { useState } from "react";
-import Header from "./Header";
+import Header from "../Header";
 import TripPlannerWizard from "./TripPlannerWizard";
 import HowItWorks from "./HowItWorks";
-import { TripPlannerProvider } from "./TripPlannerContext";
+import { TripPlannerProvider } from "../../context/TripPlannerContext";
 
 export default function Dashboard() {
   const [activeView, setActiveView] = useState("home"); // "home" | "guide"

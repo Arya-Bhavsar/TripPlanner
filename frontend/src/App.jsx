@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router"
-import Dashboard from "./components/Dashboard";
+import Dashboard from "./components/layout/Dashboard";
 
 function App() {
   return (

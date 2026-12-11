@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Check } from "react-bootstrap-icons"
 
-export default function DestinationDetail({
+export default function DestinationModal({
   destination,
   images = [],
   isSelected,

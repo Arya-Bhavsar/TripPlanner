@@ -1,11 +1,11 @@
 import { useState } from "react";
-import DestinationStep from './DestinationStep';
-import TransitStep from './TransitStep';
-import AccommodationStep from './AccommodationStep';
-import ItineraryStep from './ItineraryStep';
-import FinalPlan from './FinalPlan';
+import DestinationStep from '../DestinationStep';
+import TransitStep from '../TransitStep';
+import AccommodationStep from '../AccommodationStep';
+import ItineraryStep from '../ItineraryStep';
+import FinalPlan from '../FinalPlan';
 import { ArrowLeft, ArrowRight } from 'react-bootstrap-icons';
-import { useTripPlanner } from './TripPlannerContext';
+import { useTripPlanner } from '../../context/TripPlannerContext';
 
 export default function TripPlannerWizard() {
   const [activeStep, setActiveStep] = useState(0);

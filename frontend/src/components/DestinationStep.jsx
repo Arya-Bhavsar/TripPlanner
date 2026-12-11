@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { Search, CheckCircleFill, ChevronDown } from 'react-bootstrap-icons';
 import api from '../axios';
 import Modal from './Modal';
-import DestinationDetail from './DestinationDetail';
-import { useTripPlanner } from './TripPlannerContext';
+import DestinationModal from './DestinationModal';
+import { useTripPlanner } from '../context/TripPlannerContext';
 
 export default function DestinationStep() {
   const { state, dispatch } = useTripPlanner();
@@ -173,7 +173,7 @@ export default function DestinationStep() {
         onClose={() => setPreviewDest(null)}
         title={previewDest ? `${previewDest.name}, ${previewDest.country}` : ""}
       >
-        <DestinationDetail
+        <DestinationModal
           key={previewDest?.name}
           destination={previewDest}
           images={previewDest ? images[previewDest.name] : []}

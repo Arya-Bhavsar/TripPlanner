@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GeoAlt, Calendar3, Pencil } from 'react-bootstrap-icons';
-import { useTripPlanner } from './TripPlannerContext';
+import { useTripPlanner } from '../context/TripPlannerContext';
 import api from '../axios';
 
 export default function TransitInfoForm({

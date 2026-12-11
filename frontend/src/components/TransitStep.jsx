@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTripPlanner } from './TripPlannerContext';
+import { useTripPlanner } from '../context/TripPlannerContext';
 import TransitInfoForm from './TransitInfoForm';
 import api from '../axios';
 

@@ -1,4 +1,4 @@
-import { useTheme } from "../ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
 import { SunIcon, MoonIcon } from "@heroicons/react/24/solid";
 
 export default function ThemeToggle() {
