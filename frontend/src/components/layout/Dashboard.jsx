@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Header from "../Header";
+import Header from "./Header";
 import TripPlannerWizard from "./TripPlannerWizard";
 import HowItWorks from "./HowItWorks";
 import { TripPlannerProvider } from "../../context/TripPlannerContext";

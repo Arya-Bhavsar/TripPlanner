@@ -17,7 +17,6 @@ export default function TripPlannerWizard() {
     { number: "02", title: "Plan the Transit", content: TransitStep },
     { number: "03", title: "Book Accommodations", content: AccommodationStep },
     { number: "04", title: "Create the Itinerary", content: ItineraryStep },
-    // { number: "05", title: "Optimize the Cost", content: CostStep },
     { number: "05", title: "The Final Plan", content: FinalPlan }
   ];
 

@@ -14,7 +14,7 @@ export const initialTripState = {
   startDate: '',
   endDate: '',
   transitOptions: null,
-  selectedTransit: null,
+  selectedTransitOption: null,
 
   // Step 3: Accommodation Step
 
@@ -49,7 +49,7 @@ function tripReducer(state, action) {
         startDate: '',
         endDate: '',
         transitOptions: null,
-        selectedTransit: null,
+        selectedTransitOption: null,
       };
     }
 
@@ -58,7 +58,7 @@ function tripReducer(state, action) {
         ...state,
         origin: action.origin,
         transitOptions: null,
-        selectedTransit: null,
+        selectedTransitOption: null,
       };
 
     // Changing the start date may require clearing the end date if it becomes invalid
@@ -71,7 +71,7 @@ function tripReducer(state, action) {
         startDate: nextStartDate,
         endDate: clearEnd ? '' : state.endDate,
         transitOptions: null,
-        selectedTransit: null,
+        selectedTransitOption: null,
       };
     }
 
@@ -85,7 +85,7 @@ function tripReducer(state, action) {
         ...state,
         endDate: action.value,
         transitOptions: null,
-        selectedTransit: null,
+        selectedTransitOption: null,
       };
     }
 
@@ -93,13 +93,13 @@ function tripReducer(state, action) {
       return {
         ...state,
         transitOptions: action.options,
-        selectedTransit: null,
+        selectedTransitOption: null,
       };
 
-    case "SET_SELECTED_TRANSIT":
+    case "SET_SELECTED_TRANSIT_OPTION":
       return {
         ...state,
-        selectedTransit: action.option,
+        selectedTransitOption: action.option,
       };
 
     default:

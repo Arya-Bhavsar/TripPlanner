@@ -1,9 +1,9 @@
 import os
 import requests
 from fastapi import APIRouter, HTTPException, Query
-from dotenv import load_dotenv
+from pydantic import BaseModel, Field
 
-load_dotenv()
+from services.transit_modes_llm import select_viable_transit_modes, TransitModeList
 
 router = APIRouter(prefix="/transit", tags=["Transit"])
 
@@ -12,7 +12,7 @@ HERE_AUTOSUGGEST_URL = "https://autosuggest.search.hereapi.com/v1/autosuggest"
 
 # Endpoint to get autocomplete suggestions for origin locations
 @router.get("/autocomplete")
-async def autocomplete_origin(q: str = Query(..., min_length=2)):
+def autocomplete_origin(q: str = Query(..., min_length=2)):
     # Call the HERE Autosuggest API to get location suggestions based on the query
     res = requests.get(
         HERE_AUTOSUGGEST_URL,
@@ -38,3 +38,23 @@ async def autocomplete_origin(q: str = Query(..., min_length=2)):
     ]
 
     return {"suggestions": suggestions}
+
+# Pydantic model for the transit modes request
+class TransitModesRequest(BaseModel):
+    origin: str = Field(description="Departure city, region, or location")
+    destination: str = Field(description="Arrival city, region, or location")
+    start_date: str = Field(description="Trip start date")
+    end_date: str = Field(description="Trip end date")
+
+# Endpoint to get viable transit modes based on origin, destination, and travel dates
+@router.post("/viable-modes")
+def get_viable_transit_modes(payload: TransitModesRequest) -> TransitModeList:
+    try:
+        return select_viable_transit_modes(
+            origin=payload.origin,
+            destination=payload.destination,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing request: {str(e)}")

@@ -7,6 +7,7 @@ export default function TransitInfoForm({
   destinationLabel,
   isConfirmed,
   setIsConfirmed,
+  loadTransitOptions,
 }) {
   const { state, dispatch } = useTripPlanner();
   const { origin, startDate, endDate } = state;
@@ -77,6 +78,7 @@ export default function TransitInfoForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (canConfirm) setIsConfirmed(true);
+    loadTransitOptions()
   };
 
   // If the form is confirmed and an origin is selected, display a summary of the trip information

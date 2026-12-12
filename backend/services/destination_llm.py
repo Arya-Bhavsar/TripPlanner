@@ -37,7 +37,7 @@ class DestinationList(BaseModel):
         description="List of 5 to 10 recommended destinations based on the user's preferences, vibe, or description"
     )
 
-llm = ChatOpenAI(model_name=os.getenv("MODEL_NAME"))
+llm = ChatOpenAI(model=os.getenv("MODEL_NAME"))
 structured_llm = llm.with_structured_output(DestinationList)
 
 # Invokes the llm to find destination based on the user's prompt

@@ -1,6 +1,5 @@
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.messages import SystemMessage, HumanMessage
 from typing import Literal
 from pydantic import BaseModel, Field
 import os
@@ -46,12 +45,12 @@ prompt = ChatPromptTemplate.from_messages(
     ]
 )
 
-llm = ChatOpenAI(model_name=os.getenv("MODEL_NAME"))
+llm = ChatOpenAI(model=os.getenv("MODEL_NAME"))
 
 chain = prompt | llm.with_structured_output(TransitModeList)
 
 # invokes llm to get viable transit modes based on origin, destination, and trip dates
-def get_viable_transit_modes(origin: str, destination: str, start_date: str, end_date: str) -> list[TransitMode]:
+def select_viable_transit_modes(origin: str, destination: str, start_date: str, end_date: str) -> TransitModeList:
     response = chain.invoke(
         {
             "origin": origin,
@@ -60,4 +59,4 @@ def get_viable_transit_modes(origin: str, destination: str, start_date: str, end
             "end_date": end_date,
         }
     )
-    return response.modes
+    return response

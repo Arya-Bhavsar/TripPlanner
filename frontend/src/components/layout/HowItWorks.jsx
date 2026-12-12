@@ -1,4 +1,3 @@
-import Header from "../Header";
 import HorizontalStepper from "./HorizontalStepper";
 
 export default function HowItWorks() {
