@@ -13,6 +13,8 @@ export const initialTripState = {
   origin: null,
   startDate: '',
   endDate: '',
+  totalPassengers: 1,
+  childrenCount: 0,
   transitOptions: null,
   selectedTransitOption: null,
 
@@ -87,6 +89,23 @@ function tripReducer(state, action) {
         transitOptions: null,
         selectedTransitOption: null,
       };
+    }
+
+    case 'SET_TOTAL_PASSENGERS':
+      return {
+        ...state,
+        totalPassengers: action.value,
+        transitOptions: null,
+        selectedTransitOption: null,
+      }
+
+    case 'SET_CHILDREN_COUNT': {
+      return {
+        ...state,
+        childrenCount: action.value,
+        transitOptions: null,
+        selectedTransitOption: null,
+      }
     }
 
     case "SET_TRANSIT_OPTIONS":

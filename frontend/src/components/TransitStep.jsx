@@ -5,7 +5,7 @@ import api from '../axios';
 
 export default function TransitStep() {
   const { state, dispatch } = useTripPlanner();
-  const { selectedDestination, origin, startDate, endDate, transitOptions } = state;
+  const { selectedDestination, origin, startDate, endDate, totalPassengers, childrenCount, transitOptions } = state;
 
   const [isConfirmed, setIsConfirmed] = useState(Boolean(origin && startDate && endDate));
 
@@ -21,6 +21,8 @@ export default function TransitStep() {
         destination: selectedDestination.name,
         start_date: startDate,
         end_date: endDate,
+        total_passengers: totalPassengers,
+        children_count: childrenCount,
       });
       const modes = data.modes;
       console.log(modes);

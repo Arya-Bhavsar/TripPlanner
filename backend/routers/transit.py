@@ -45,6 +45,8 @@ class TransitModesRequest(BaseModel):
     destination: str = Field(description="Arrival city, region, or location")
     start_date: str = Field(description="Trip start date")
     end_date: str = Field(description="Trip end date")
+    total_passengers: int = Field(description="Total passengers for the trip")
+    children_count: int = Field(description="Number of children among the passengers")
 
 # Endpoint to get viable transit modes based on origin, destination, and travel dates
 @router.post("/viable-modes")
@@ -55,6 +57,8 @@ def get_viable_transit_modes(payload: TransitModesRequest) -> TransitModeList:
             destination=payload.destination,
             start_date=payload.start_date,
             end_date=payload.end_date,
+            total_passengers=payload.total_passengers,
+            children_count=payload.children_count,
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing request: {str(e)}")
