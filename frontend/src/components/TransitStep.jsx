@@ -11,11 +11,12 @@ export default function TransitStep() {
 
   const destinationLabel = selectedDestination ? `${selectedDestination.name}, ${selectedDestination.country}` : "[Destination]";
 
-  // Helper function to get viable transit modes and transit options
+  // Function to get viable transit modes and then transit options
   const loadTransitOptions = async () => {
     if (!origin || !selectedDestination || !startDate || !endDate) return;
 
     try {
+      // Get the viable modes based on information provided by users
       const { data } = await api.post('/transit/viable-modes', {
         origin: origin.label,
         destination: selectedDestination.name,
@@ -27,7 +28,7 @@ export default function TransitStep() {
       const modes = data.modes;
       console.log(modes);
 
-      // Code to get transit options
+      // Get the transit options for each of the viable modes
 
     } catch (err) {
       console.error(err)

@@ -9,6 +9,7 @@ __pycache__/
 *.pyd
 *.db
 *.sqlite3
+backend/flight_offer_sample.json
 
 # Environment
 backend/.env

@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from services.transit_modes_llm import select_viable_transit_modes, TransitModeList
+from services.flight_service import FlightOption
 
 router = APIRouter(prefix="/transit", tags=["Transit"])
 
@@ -62,3 +63,21 @@ def get_viable_transit_modes(payload: TransitModesRequest) -> TransitModeList:
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing request: {str(e)}")
+
+# Pydantic model for flight options request
+class FlightOptionsRequest(BaseModel):
+    origin: str = Field(description="Departure city, airport, or IATA code")
+    destination: str = Field(description="Arrival city, airport, or IATA code")
+    start_date: str = Field(description="Trip start date")
+    end_date: str = Field(description="Trip end date")
+    total_passengers: int = Field(description="Total passengers for the trip")
+    children_count: int = Field(description="Number of children among the passengers")
+
+# Pydantic model for flight options response
+class FlightOptionsResponse(BaseModel):
+    offers: list[FlightOption]
+
+# Endpoint to get flight options
+@router.post("/flight-options")
+def get_flight_options(payload: FlightOptionsRequest) -> FlightOptionsResponse:
+    pass
