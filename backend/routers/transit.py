@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from services.transit_modes_llm import select_viable_transit_modes, TransitModeList
-from services.flight_service import FlightOption
+from services.flight_service import search_flight_options, FlightOption
 
 router = APIRouter(prefix="/transit", tags=["Transit"])
 
@@ -66,7 +66,8 @@ def get_viable_transit_modes(payload: TransitModesRequest) -> TransitModeList:
 
 # Pydantic model for flight options request
 class FlightOptionsRequest(BaseModel):
-    origin: str = Field(description="Departure city, airport, or IATA code")
+    origin_lat: float = Field(description="Origin latitude")
+    origin_lng: float = Field(description="Origin longitude")
     destination: str = Field(description="Arrival city, airport, or IATA code")
     start_date: str = Field(description="Trip start date")
     end_date: str = Field(description="Trip end date")
@@ -80,4 +81,21 @@ class FlightOptionsResponse(BaseModel):
 # Endpoint to get flight options
 @router.post("/flight-options")
 def get_flight_options(payload: FlightOptionsRequest) -> FlightOptionsResponse:
-    pass
+    try:
+        offers = search_flight_options(
+            origin_lat=payload.origin_lat,
+            origin_lng=payload.origin_lng,
+            destination=payload.destination,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            total_passengers=payload.total_passengers,
+            children_count=payload.children_count,
+        )
+    except requests.HTTPError as e:
+        body = e.response.text if e.response is not None else str(e)
+        status = e.response.status_code if e.response is not None else 502
+        raise HTTPException(status_code=status, detail=f"Duffel error: {body}") from e
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+    return FlightOptionsResponse(offers=offers)

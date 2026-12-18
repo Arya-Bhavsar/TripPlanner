@@ -29,6 +29,21 @@ export default function TransitStep() {
       console.log(modes);
 
       // Get the transit options for each of the viable modes
+      for (const mode of modes) {
+        if (mode === "flight") {
+          const { data } = await api.post('/transit/flight-options', {
+            origin_lat: origin.coordinates.lat,
+            origin_lng: origin.coordinates.lng,
+            destination: selectedDestination.name,
+            start_date: startDate,
+            end_date: endDate,
+            total_passengers: totalPassengers,
+            children_count: childrenCount,
+          });
+          const flightOptions = data.offers;
+          console.log(flightOptions);
+        }
+      }
 
     } catch (err) {
       console.error(err)

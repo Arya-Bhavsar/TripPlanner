@@ -40,18 +40,39 @@ def build_duffel_headers() -> dict[str, str]:
         "Content-Type": "application/json",
     }
 
-# Function get IATA code from the city name
-def resolve_iata_code(location: str) -> str:
+# Function to get the IATA code for the origin using it's coordinates
+def resolve_iata_by_coordinates(lat: float, lng: float) -> str:
+    for radius_meters in (100000, 250000):
+        res = requests.get(
+            DUFFEL_PLACES_URL,
+            params={
+                "lat": lat,
+                "lng": lng,
+                "rad": radius_meters,
+            },
+            headers=build_duffel_headers(),
+            timeout=15.0,
+        )
+        res.raise_for_status()
+
+        places = res.json().get("data") or []
+        for place in places:
+            if place.get("iata_code"):
+                return place["iata_code"]
+
+    raise ValueError(f"Could not resolve IATA code for coordinates ({lat}, {lng})")
+
+# Function get IATA code for the destination
+def resolve_destination_iata(location: str) -> str:
     res = requests.get(
         DUFFEL_PLACES_URL,
         params={"query": location.strip()},
-        header=build_duffel_headers(),
+        headers=build_duffel_headers(),
         timeout=15.0,
     )
     res.raise_for_status()
 
-    places = res.json().get("date", [])
-
+    places = res.json().get("data", [])
     for place in places:
         if place.get("iata_code"):
             return place["iata_code"]
@@ -112,27 +133,27 @@ def extract_slice_stops(segments: list[dict]) -> list[tuple[str, str]]:
 def parse_response_slice(slice_data: dict) -> FlightLeg:
     # Each slice represent one-way flight which can multiple segments representing a single flight from one stop to next
 
-    segments = slice_data.get("segments") or []
-    first_segment = segments[0] if segments else {}
-    last_segment = segments[-1] if segments else {}
+    segments = slice_data.get("segments")
+    first_segment = segments[0]
+    last_segment = segments[-1]
 
     # Origin of first segment is the initial origin and the final destination is the destination of the last segment
     origin_info = first_segment.get("origin") or slice_data.get("origin") or {}
     destination_info = last_segment.get("destination") or slice_data.get("destination") or {}
 
-    origin_code = origin_info.get("iata_code") or ""
-    destination_code = destination_info.get("iata_code") or ""
+    origin_code = origin_info.get("iata_code", "")
+    destination_code = destination_info.get("iata_code", "")
 
     stops = extract_slice_stops(segments)
 
     # Constructs flat list: [origin, stop_1, ..., stop_n, destination]
-    waypoints = [code for code in [origin_code, *(code for code, _ in stops), destination_code]]
+    waypoints = [code for code in [origin_code, *(code for code, _ in stops), destination_code] if code]
 
     return FlightLeg(
         origin_code=origin_code,
         destination_code=destination_code,
-        departure_at=first_segment.get("departing_at") or "",
-        arrival_at=last_segment.get("arriving_at") or "",
+        departure_at=first_segment.get("departing_at", ""),
+        arrival_at=last_segment.get("arriving_at", ""),
         duration=slice_data.get("duration"),
         stop_count=len(stops),
         stops = stops,
@@ -141,4 +162,50 @@ def parse_response_slice(slice_data: dict) -> FlightLeg:
 
 # Function to map a raw Duffel offer into a round-trip FlightOption
 def normalize_duffel_offer(offer: dict) -> FlightOption:
-    pass
+    slices = offer.get("slices", [])
+    outbound_leg = parse_response_slice(slices[0])
+    return_leg = parse_response_slice(slices[1])
+    owner = offer.get("owner", {})
+
+    return FlightOption(
+        id=offer["id"],
+        airline=owner.get("name", "Airline"),
+        outbound=outbound_leg,
+        return_leg=return_leg,
+        total_amount=float(offer["total_amount"]),
+        currency=offer["total_currency"],
+    )
+
+# Function to get the flight options
+def search_flight_options(
+    origin_lat: float,
+    origin_lng: float,
+    destination: str,
+    start_date: str,
+    end_date: str,
+    total_passengers: int,
+    children_count: int,
+) -> list[FlightOption]:
+    origin_iata = resolve_iata_by_coordinates(origin_lat, origin_lng)
+    destination_iata = resolve_destination_iata(destination)
+
+    payload = {
+        "data": {
+            "slices": build_request_slices(origin_iata, destination_iata, start_date, end_date),
+            "passengers": build_passengers(total_passengers, children_count),
+        }
+    }
+
+    response = requests.post(
+        DUFFEL_OFFER_REQUESTS_URL,
+        headers=build_duffel_headers(),
+        json=payload,
+        timeout=30.0,
+    )
+    if not response.ok:
+        raise RuntimeError(f"Duffel {response.status_code}: {response.text}")
+    response.raise_for_status()
+
+    raw_offers = response.json().get("data", {}).get("offers", [])
+
+    return [normalize_duffel_offer(offer) for offer in raw_offers]

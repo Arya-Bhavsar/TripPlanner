@@ -61,6 +61,7 @@ export default function TransitInfoForm({
     setOriginInput(item.label);
     setSuggestions([]);
     dispatch({ type: "SET_ORIGIN", origin: item });
+    console.log(item)
   };
 
   const handleBlur = () => {
@@ -111,11 +112,14 @@ export default function TransitInfoForm({
           <span className="font-semibold">{endDate}</span>{" "}
           <span className="text-muted">&bull;</span>{" "}
           <span className="font-semibold">
-            {totalPassengers} {totalPassengers === 1 ? "passenger" : "passengers"}
-          </span>{" "}
+            {totalPassengers - childrenCount} {totalPassengers - childrenCount === 1 ? "adult" : "adults"}
+          </span>
           {childrenCount > 0 && (
-            <span className="text-muted">
-              {childrenCount} {childrenCount === 1 ? "child" : "children"}
+            <span className="text-muted">{" / "}</span>
+          )}
+          {childrenCount > 0 && (
+            <span className="font-semibold">
+              {childrenCount} {childrenCount === 1 ? "minor" : "minors"}
             </span>
           )}
         </p>
