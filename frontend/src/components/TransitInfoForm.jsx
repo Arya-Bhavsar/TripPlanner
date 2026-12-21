@@ -61,7 +61,6 @@ export default function TransitInfoForm({
     setOriginInput(item.label);
     setSuggestions([]);
     dispatch({ type: "SET_ORIGIN", origin: item });
-    console.log(item)
   };
 
   const handleBlur = () => {

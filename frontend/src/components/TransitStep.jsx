@@ -11,6 +11,8 @@ export default function TransitStep() {
 
   const destinationLabel = selectedDestination ? `${selectedDestination.name}, ${selectedDestination.country}` : "[Destination]";
 
+  const GROUND_MODES = new Set(['drive', 'bus', 'train']);
+
   // Function to get viable transit modes and then transit options
   const loadTransitOptions = async () => {
     if (!origin || !selectedDestination || !startDate || !endDate) return;
@@ -28,23 +30,36 @@ export default function TransitStep() {
       const modes = data.modes;
       console.log(modes);
 
+      const groundModes = modes.filter(m => GROUND_MODES.has(m))
+
       // Get the transit options for each of the viable modes
-      for (const mode of modes) {
-        if (mode === "flight") {
-          const { data } = await api.post('/transit/flight-options', {
-            origin_lat: origin.coordinates.lat,
-            origin_lng: origin.coordinates.lng,
-            destination: selectedDestination.name,
-            start_date: startDate,
-            end_date: endDate,
-            total_passengers: totalPassengers,
-            children_count: childrenCount,
-          });
-          const flightOptions = data.offers;
-          console.log(flightOptions);
-        }
+      let flightOptions;
+      if (modes.includes("flight")) {
+        const { data } = await api.post('/transit/flight-options', {
+          origin_lat: origin.coordinates.lat,
+          origin_lng: origin.coordinates.lng,
+          destination: selectedDestination.name,
+          start_date: startDate,
+          end_date: endDate,
+          total_passengers: totalPassengers,
+          children_count: childrenCount,
+        });
+        flightOptions = data.offers;
       }
 
+      let groundOptions;
+      if (groundModes.length) {
+        const { data } = await api.post('transit/ground-options', {
+          origin_lat: origin.coordinates.lat,
+          origin_lng: origin.coordinates.lng,
+          dest_lat: selectedDestination.coordinates.lat,
+          dest_lng: selectedDestination.coordinates.lng,
+          start_date: startDate,
+          modes: groundModes
+        });
+        groundOptions = data.options;
+      }
+      console.log({ flightOptions, groundOptions })
     } catch (err) {
       console.error(err)
     }

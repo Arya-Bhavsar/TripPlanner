@@ -2,9 +2,11 @@ import os
 import requests
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
+from typing import Literal
 
 from services.transit_modes_llm import select_viable_transit_modes, TransitModeList
 from services.flight_service import search_flight_options, FlightOption
+from services.ground_service import search_ground_options, GroundOption
 
 router = APIRouter(prefix="/transit", tags=["Transit"])
 
@@ -42,12 +44,12 @@ def autocomplete_origin(q: str = Query(..., min_length=2)):
 
 # Pydantic model for the transit modes request
 class TransitModesRequest(BaseModel):
-    origin: str = Field(description="Departure city, region, or location")
-    destination: str = Field(description="Arrival city, region, or location")
-    start_date: str = Field(description="Trip start date")
-    end_date: str = Field(description="Trip end date")
-    total_passengers: int = Field(description="Total passengers for the trip")
-    children_count: int = Field(description="Number of children among the passengers")
+    origin: str
+    destination: str
+    start_date: str
+    end_date: str
+    total_passengers: int
+    children_count: int
 
 # Endpoint to get viable transit modes based on origin, destination, and travel dates
 @router.post("/viable-modes")
@@ -66,13 +68,13 @@ def get_viable_transit_modes(payload: TransitModesRequest) -> TransitModeList:
 
 # Pydantic model for flight options request
 class FlightOptionsRequest(BaseModel):
-    origin_lat: float = Field(description="Origin latitude")
-    origin_lng: float = Field(description="Origin longitude")
-    destination: str = Field(description="Arrival city, airport, or IATA code")
-    start_date: str = Field(description="Trip start date")
-    end_date: str = Field(description="Trip end date")
-    total_passengers: int = Field(description="Total passengers for the trip")
-    children_count: int = Field(description="Number of children among the passengers")
+    origin_lat: float
+    origin_lng: float
+    destination: str
+    start_date: str
+    end_date: str
+    total_passengers: int
+    children_count: int
 
 # Pydantic model for flight options response
 class FlightOptionsResponse(BaseModel):
@@ -99,3 +101,33 @@ def get_flight_options(payload: FlightOptionsRequest) -> FlightOptionsResponse:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
     return FlightOptionsResponse(offers=offers)
+
+# Pydantic model for ground options request
+class GroundOptionsRequest(BaseModel):
+    origin_lat: float
+    origin_lng: float
+    dest_lat: float
+    dest_lng: float
+    start_date: str
+    modes: list[Literal["drive", "bus", "train"]] = Field(min_length=1)
+
+# Pydantic model for ground options response
+class GroundOptionsResponse(BaseModel):
+    options: list[GroundOption]
+
+# Endpoint to get ground options (drive, bus, and/or train)
+@router.post("/ground-options")
+def get_ground_options(payload: GroundOptionsRequest) -> GroundOptionsResponse:
+    try:
+        options = search_ground_options(
+            origin_lat=payload.origin_lat,
+            origin_lng=payload.origin_lng,
+            dest_lat=payload.dest_lat,
+            dest_lng=payload.dest_lng,
+            departure_date=payload.start_date,
+            modes=payload.modes,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e)) from e
+
+    return GroundOptionsResponse(options=options)
