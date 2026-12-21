@@ -10,6 +10,7 @@ export default function DestinationStep() {
   const { destinationInput, destinations, images, selectedDestination } = state;
 
   const [loading, setLoading] = useState(false);
+  const [selecting, setSelecting] = useState(false);
   const [error, setError] = useState(null);
   const [previewDest, setPreviewDest] = useState(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
@@ -36,8 +37,6 @@ export default function DestinationStep() {
 
   // Function to handle the search for destinations based on user input
   const handleSearch = async () => {
-    console.log("Destination input:", destinationInput);
-
     const query = destinationInput.trim();
     if (!query || loading) return;
 
@@ -49,13 +48,11 @@ export default function DestinationStep() {
       const { data } = await api.post('/destinations', { prompt: query });
       const destList = data.destinations;
       dispatch({ type: 'SET_DESTINATIONS', destinations: destList });
-      console.log(destinations)
 
       const names = destList.map(dest => dest.name).filter(Boolean);
       if (names.length) {
         const res = await api.post('/destinations/images', { destinations: names });
         dispatch({ type: 'SET_IMAGES', images: res.data.results });
-        console.log("Fetched images:", res.data.results);
       }
     } catch (err) {
       console.error(err);
@@ -71,12 +68,41 @@ export default function DestinationStep() {
     }
   };
 
-  const handleSelectDestination = () => {
-    if (!previewDest) return;
+  const handleSelectDestination = async () => {
+    if (!previewDest || selecting) return;
 
+    // If destination already selected, deselect it
     const alreadySelected = selectedDestination?.name === previewDest.name
-    dispatch({ type: 'SET_SELECTED_DESTINATION', destination: alreadySelected ? null : previewDest });
-    setPreviewDest(null);
+    if (alreadySelected) {
+      dispatch({ type: 'SET_SELECTED_DESTINATION', destination: null });
+      setPreviewDest(null);
+      return;
+    }
+
+    setSelecting(true);
+    setError(null);
+
+    // Select destination with its coordinates
+    try {
+      const { data } = await api.get('destinations/geocode', {
+        params: {
+          destination: `${previewDest.name}, ${previewDest.country}`
+        },
+      });
+
+      dispatch({
+        type: 'SET_SELECTED_DESTINATION',
+        destination: {
+          ...previewDest,
+          coordinates: data.coordinates,
+        },
+      });
+      setPreviewDest(null);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not locate coordinates for that destination.');
+    } finally {
+      setSelecting(false);
+    }
   };
 
   const isEmpty = destinationInput.trim() === "";

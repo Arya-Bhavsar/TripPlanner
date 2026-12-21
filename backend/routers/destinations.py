@@ -9,6 +9,10 @@ from services.destination_llm import DestinationList, find_destinations
 router = APIRouter(prefix="/destinations", tags=["Destinations"])
 
 PIXABAY_URL = "https://pixabay.com/api/"
+PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY")
+HERE_GEOCODE_URL = "https://geocode.search.hereapi.com/v1/geocode"
+HERE_API_KEY = os.getenv("HERE_API_KEY")
+
 CACHE_TTL_SECONDS = 86400  # 24-hour cache required by Pixabay API
 _image_cache: dict[tuple[str, str, str, str], tuple[float, list[str]]] = {}
 
@@ -42,9 +46,7 @@ def get_destination_images(payload: DestinationImageRequest) -> DestinationImage
     cleaned = [d.strip() for d in payload.destinations if d and d.strip()]
     if not cleaned:
         raise HTTPException(status_code=400, detail="Destination list cannot be empty.")
-
-    # Fetch images for each destination, using cache if available
-    pixabay_api_key = os.getenv("PIXABAY_API_KEY")
+    
     results: dict[str, list[str]] = {}
     now = time.time()
     try:
@@ -67,7 +69,7 @@ def get_destination_images(payload: DestinationImageRequest) -> DestinationImage
             response = requests.get(
                 PIXABAY_URL,
                 params={
-                    "key": pixabay_api_key,
+                    "key": PIXABAY_API_KEY,
                     "q": query,
                     "image_type": "photo",
                     "orientation": "horizontal",
@@ -91,3 +93,41 @@ def get_destination_images(payload: DestinationImageRequest) -> DestinationImage
         return DestinationImagesResponse(results=results)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching images: {str(e)}")
+
+
+class Coordinates(BaseModel):
+    lat: float
+    lng: float
+
+# Pydantic model for geocode response
+class GeocodeResponse(BaseModel):
+    coordinates: Coordinates
+
+# Endpoint to geocode the destination
+@router.get("/geocode")
+def geocode_destination(destination: str) -> GeocodeResponse:
+    try:
+        res = requests.get(
+            HERE_GEOCODE_URL,
+            params={
+                "q": destination,
+                "apiKey": HERE_API_KEY,
+                "limit": 1,
+            },
+            timeout=10,
+        )
+        res.raise_for_status()
+    except requests.RequestException as e:
+        raise HTTPException(status_code=502, detail=f"Geocoding service error: {str(e)}")
+
+    items = res.json().get("items", [])
+    position = items[0].get("position") if items else None
+    if not position or "lat" not in position or "lng" not in position:
+        raise HTTPException(status_code=404, detail=f"Could not geocode '{destination}'.")
+
+    return GeocodeResponse(
+        coordinates=Coordinates(
+            lat=float(position["lat"]),
+            lng=float(position["lng"]),
+        )
+    )
