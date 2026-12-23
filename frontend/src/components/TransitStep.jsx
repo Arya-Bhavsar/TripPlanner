@@ -60,13 +60,20 @@ export default function TransitStep() {
         groundOptions = data.options;
       }
       console.log({ flightOptions, groundOptions })
+      dispatch({
+        type: 'SET_TRANSIT_OPTIONS',
+        options: {
+          flights: flightOptions,
+          ground: groundOptions,
+        }
+      })
     } catch (err) {
       console.error(err)
     }
   };
 
   return (
-    <div className="flex flex-col items-center p-4 mt-2">
+    <div className="flex flex-col items-center p-4 mt-2 h-full">
       {/* Transit Info Form to get origin and travel dates */}
       <TransitInfoForm
         destinationLabel={destinationLabel}
@@ -77,8 +84,38 @@ export default function TransitStep() {
 
       {/* Display transit options */}
       {isConfirmed && (
-        <div>
-          {/* Travel options API calls & results render here */}
+        <div className="flex-1 min-h-0 w-full overflow-y-auto mt-6">
+          {/* Flight Options */}
+          <div className="w-full">
+            {/* Section Header */}
+            <div className="flex items-center justify-between border-b border-line pb-2 mb-4">
+              <span className="text-2xl font-display font-medium text-ink pr-12">Flight Options</span>
+              <span className="text-xs font-medium text-muted">{transitOptions ? transitOptions.flights.length + " option(s) found" : ""}</span>
+            </div>
+
+            {/* Flight Compact Summary */}
+            <div className="flex flex-col gap-4">
+              {transitOptions?.flights?.map((flight, index) => (
+                <div
+                  key={flight.id}
+                  className="flexgap-4 rounded-full border border-line bg-surface px-6 py-3 shadow-sm"
+                >
+                  <div className="flex items-center justify-between text-sm text-ink">
+                    <span className="font-semibold">{flight.airline}</span>{" "}
+                    <span className="font-semibold">{flight.outbound.origin_code} &rarr; {flight.outbound.destination_code}</span>{" "}
+                    <span className="text-muted">from</span>
+                    <span className="font-semibold">{flight.outbound.departure_at.split("T")[0]}</span>
+                    <span className="text-muted">to</span>
+                    <span className="font-semibold">{flight.return_leg.arrival_at.split("T")[0]}</span>{" "}
+                    <span className="font-semibold">Price: {flight.total_amount} {flight.currency}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Ground Options */}
+
         </div>
       )}
     </div>

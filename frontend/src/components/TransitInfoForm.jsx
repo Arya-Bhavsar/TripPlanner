@@ -92,8 +92,8 @@ export default function TransitInfoForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!canConfirm) return;
-    setIsConfirmed(true);
     loadTransitOptions();
+    setIsConfirmed(true);
   };
 
   // If the form is confirmed and an origin is selected, display a summary of the trip information
